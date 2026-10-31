@@ -10,6 +10,11 @@ services:
       - ./data:/app/data
     expose:
       - "3000"
+    # Caddy reaches the app by this name. Other projects may join this network with a service
+    # also called "app", which makes the bare name ambiguous.
+    networks:
+      default:
+        aliases: [wisp-app]
   caddy:
     image: caddy:2
     restart: unless-stopped
