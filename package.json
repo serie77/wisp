@@ -4,6 +4,11 @@
   "engines": {
     "node": "24.x"
   },
+  "overrides": {
+    "rpc-websockets": {
+      "uuid": "^11.1.0"
+    }
+  },
   "private": true,
   "scripts": {
     "dev": "node server.mjs --dev",
