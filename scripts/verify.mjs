@@ -23,6 +23,8 @@ async function step(name, fn) {
   catch (e) { fail(name, e.message); return false; }
 }
 const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
+// What the RPC says when the fee payer is a fresh, unfunded wallet (newer validators say InvalidAccountForFee).
+const UNFUNDED = ['"AccountNotFound"', '"InvalidAccountForFee"'];
 
 async function findPumpMint() {
   if (PUMP_MINT) return PUMP_MINT;
@@ -92,7 +94,7 @@ async function findPumpMint() {
       // (AccountNotFound). The transaction itself deserialized and was accepted by the RPC. Full
       // instruction-level verification with a funded payer lives in scripts/simulate.ts.
       const err = JSON.stringify(s.json.simulation.err ?? null);
-      expect(err === '"AccountNotFound"' || !s.json.simulation.err, `unexpected simulation: ${JSON.stringify(s.json.simulation).slice(0, 400)}`);
+      expect(UNFUNDED.includes(err) || !s.json.simulation.err, `unexpected simulation: ${JSON.stringify(s.json.simulation).slice(0, 400)}`);
       const size = Buffer.from(r.json.transaction, "base64").length;
       expect(size <= 1232, `tx too large: ${size}B`);
       return `${size}B tx; RPC accepted it (payer unfunded → ${err})`;
@@ -111,7 +113,7 @@ async function findPumpMint() {
     expect(size <= 1232, `tx too large: ${size}B`);
     const s = await api("/api/v1/tx/submit", { method: "POST", key, body: { transaction: r.json.transaction, simulate_only: true } });
     const err = JSON.stringify(s.json.simulation?.err ?? s.json);
-    expect(err === '"AccountNotFound"' || !s.json.simulation?.err, `unexpected simulation: ${err.slice(0, 400)}`);
+    expect(UNFUNDED.includes(err) || !s.json.simulation?.err, `unexpected simulation: ${err.slice(0, 400)}`);
     return `${size}B tx (with pump ALT); mint=${r.json.mint.slice(0, 8)}… uri served`;
   });
   await step("POST /transfer insufficient → 400", async () => { const r = await api("/api/v1/transfer", { method: "POST", key, body: { to: `${handle}_self`, amount: 0.01 } }); expect(r.status === 400 && r.json.error.code === "insufficient", JSON.stringify(r.json)); });
