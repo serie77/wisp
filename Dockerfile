@@ -3,7 +3,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-ENV NEXT_TELEMETRY_DISABLED=1
+# This image always runs server.mjs; docs and manifests prerendered at build must say so (WebSocket available).
+ENV NEXT_TELEMETRY_DISABLED=1 WISP_SERVER=1
 RUN npm run build
 
 FROM node:24-slim

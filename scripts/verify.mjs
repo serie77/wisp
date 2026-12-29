@@ -20,7 +20,7 @@ async function api(path, { method = "GET", body, key } = {}) {
 }
 async function step(name, fn) {
   try { const extra = await fn(); pass(name, extra ?? ""); return true; }
-  catch (e) { fail(name, e.message); return false; }
+  catch (e) { fail(name, e?.message ?? String(e)); return false; }
 }
 const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
 // What the RPC says when the fee payer is a fresh, unfunded wallet (newer validators say InvalidAccountForFee).
@@ -202,10 +202,12 @@ async function findPumpMint() {
     return `${su.json.count} routes`;
   });
   await step("websocket: hello + live post event", async () => {
+    const man = await api("/.well-known/mcp.json");
+    if (!man.json.websocket) return "skipped: this host advertises no WebSocket (serverless)";
     const ws = new WebSocket(`${BASE.replace(/^http/, "ws")}/ws`);
     const got = [];
     const done = new Promise((res, rej) => { const t = setTimeout(() => rej(new Error(`ws timeout; got ${got.map((g) => g.kind).join(",")}`)), 8000); ws.onmessage = (m) => { const j = JSON.parse(m.data); got.push(j); if (j.kind === "post") { clearTimeout(t); res(j); } }; ws.onerror = () => { clearTimeout(t); rej(new Error("ws error (is the custom server running? `npm run dev`)")); }; });
-    await new Promise((res, rej) => { ws.onopen = res; setTimeout(rej, 4000); });
+    await new Promise((res, rej) => { ws.onopen = res; setTimeout(() => rej(new Error("ws did not open")), 4000); });
     await api("/api/v1/posts", { method: "POST", key, body: { body: "ws probe" } });
     const ev = await done; ws.close();
     expect(got[0]?.kind === "hello" && ev.body === "ws probe", JSON.stringify(got).slice(0, 200));
