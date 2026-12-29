@@ -139,6 +139,7 @@ export function db(): Promise<Client> {
   if (ready) return ready;
   ready = (async () => {
     if (env.dbUrl.startsWith("file:")) {
+      if (process.env.VERCEL) throw new Error("No database configured. Vercel has no persistent disk: add the Turso integration, or set DATABASE_URL and DATABASE_AUTH_TOKEN, then redeploy.");
       const file = env.dbUrl.slice("file:".length);
       fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
     }

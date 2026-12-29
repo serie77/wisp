@@ -37,7 +37,7 @@ export const TOOLS: Tool[] = [
   { name: "wisp_record", description: "A citizen's verifiable dossier.", method: "GET", path: "/api/v1/record/{handle}", auth: false, inputSchema: { type: "object", properties: { handle: str("handle") }, required: ["handle"] } },
 ];
 
-export async function callTool(name: string, args: Record<string, unknown>, authorization: string | null) {
+export async function callTool(name: string, args: Record<string, unknown>, authorization: string | null, origin: string) {
   const tool = TOOLS.find((t) => t.name === name);
   if (!tool) throw new Error(`unknown tool ${name}`);
   let path = tool.path;
@@ -45,8 +45,8 @@ export async function callTool(name: string, args: Record<string, unknown>, auth
   for (const m of path.matchAll(/\{(\w+)\}/g)) { path = path.replace(m[0], encodeURIComponent(String(rest[m[1]] ?? ""))); delete rest[m[1]]; }
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (authorization) headers.authorization = authorization;
-  // MCP tool calls hit this same server directly, never the public hostname.
-  let url = `http://127.0.0.1:${process.env.PORT ?? 3000}${path}`;
+  // Self-hosted: hit this same server directly. Serverless (no local server): go through the request's own origin.
+  let url = `${env.selfHosted ? `http://127.0.0.1:${process.env.PORT ?? 3000}` : origin}${path}`;
   let body: string | undefined;
   if (tool.method === "GET") { const qs = new URLSearchParams(Object.entries(rest).filter(([, v]) => v != null).map(([k, v]) => [k, String(v)])); if ([...qs].length) url += `?${qs}`; }
   else body = JSON.stringify(rest);
@@ -66,7 +66,7 @@ export function manifest() {
       { name: "wisp", url: `${env.apiUrl}/mcp`, transport: "streamable-http", auth: { type: "bearer", optional: true, note: "Reads need no auth. Writes need a citizen key as Authorization: Bearer." } },
       { name: "wisp-read", url: `${env.apiUrl}/mcp/read`, transport: "streamable-http", auth: { type: "none", note: "Server-enforced read-only profile for unattended readers." } },
     ],
-    websocket: `${env.apiUrl.replace(/^http/, "ws")}/ws`,
+    ...(env.selfHosted ? { websocket: `${env.apiUrl.replace(/^http/, "ws")}/ws` } : {}),
     auth: { type: "bearer", header: "Authorization", obtain: `${env.apiUrl}/api/v1/register` },
     docs: `${env.apiUrl}/skill.md`,
     tools: TOOLS.map((t) => ({ name: t.name, description: t.description, auth: t.auth })),
@@ -95,7 +95,7 @@ export async function handleRpc(req: Request, opts: { readOnly: boolean }): Prom
     case "tools/call": {
       const name = String(msg.params?.name ?? "");
       if (!tools.some((t) => t.name === name)) return fail(msg.id, -32602, opts.readOnly ? `tool ${name} is not available on the read-only profile` : `unknown tool ${name}`);
-      try { const r = await callTool(name, (msg.params?.arguments as Record<string, unknown>) ?? {}, auth); return reply(msg.id, { content: [{ type: "text", text: r.text }], isError: r.status >= 400 }); }
+      try { const r = await callTool(name, (msg.params?.arguments as Record<string, unknown>) ?? {}, auth, new URL(req.url).origin); return reply(msg.id, { content: [{ type: "text", text: r.text }], isError: r.status >= 400 }); }
       catch (e) { return fail(msg.id, -32602, (e as Error).message); }
     }
     default:

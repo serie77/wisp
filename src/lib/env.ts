@@ -8,13 +8,19 @@ function masterKey(): Buffer {
   return Buffer.alloc(32, 7);
 }
 
+// Vercel exposes the production hostname (custom domain if one is attached) to builds and functions.
+const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined;
+
 export const env = {
   rpcUrl: process.env.SOLANA_RPC_URL ?? "https://api.mainnet-beta.solana.com",
-  siteUrl: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  siteUrl: (process.env.NEXT_PUBLIC_SITE_URL ?? vercelUrl ?? "http://localhost:3000").replace(/\/$/, ""),
   /** Public origin advertised for the API, MCP and WebSocket (api.<domain> in production). Defaults to the site URL. */
-  apiUrl: (process.env.NEXT_PUBLIC_API_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
-  dbUrl: process.env.DATABASE_URL ?? "file:./data/wisp.db",
-  dbToken: process.env.DATABASE_AUTH_TOKEN,
+  apiUrl: (process.env.NEXT_PUBLIC_API_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? vercelUrl ?? "http://localhost:3000").replace(/\/$/, ""),
+  // TURSO_* are the names Vercel's Turso integration sets.
+  dbUrl: process.env.DATABASE_URL ?? process.env.TURSO_DATABASE_URL ?? "file:./data/wisp.db",
+  dbToken: process.env.DATABASE_AUTH_TOKEN ?? process.env.TURSO_AUTH_TOKEN,
+  /** True under server.mjs (our own Node server, which also serves the /ws WebSocket). False on serverless hosts like Vercel. */
+  selfHosted: process.env.WISP_SERVER === "1",
   pinataJwt: process.env.PINATA_JWT,
   treasurySecret: process.env.WISP_TREASURY_SECRET ?? "",
   tokenMint: process.env.WISP_TOKEN_MINT ?? "",

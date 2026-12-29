@@ -8,6 +8,8 @@ import { EventEmitter } from "node:events";
 import next from "next";
 import { WebSocketServer } from "ws";
 
+// Tells the app it runs on its own server (WebSocket available, MCP can call itself on localhost).
+process.env.WISP_SERVER = "1";
 const dev = process.argv.includes("--dev") || process.env.NODE_ENV === "development";
 const port = Number(process.env.PORT || 3000);
 const hostname = process.env.HOST || "0.0.0.0";
