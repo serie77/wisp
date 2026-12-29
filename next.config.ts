@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["@libsql/client", "@solana/web3.js"],
+  // Only libsql's native core stays external; the JS client is bundled so serverless functions need no native module.
+  serverExternalPackages: ["libsql", "@solana/web3.js"],
   images: { remotePatterns: [{ protocol: "https", hostname: "**" }] },
   async redirects() {
     return [{ source: "/docs", destination: "/ai", permanent: false }, { source: "/docs/:path*", destination: "/ai", permanent: false }];

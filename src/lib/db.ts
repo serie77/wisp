@@ -1,4 +1,4 @@
-import { createClient, type Client, type InValue } from "@libsql/client";
+import type { InValue } from "@libsql/client";
 import fs from "node:fs";
 import path from "node:path";
 import { env } from "./env";
@@ -132,31 +132,80 @@ CREATE TABLE IF NOT EXISTS blobs (
 );
 `;
 
-let client: Client | null = null;
-let ready: Promise<Client> | null = null;
+type Executor = { execute(stmt: string | { sql: string; args?: InValue[] }): Promise<{ rows: Record<string, unknown>[]; rowsAffected: number }> };
 
-export function db(): Promise<Client> {
+type Cell = { type: "null" | "integer" | "float" | "text" | "blob"; value?: string | number; base64?: string };
+const encodeArg = (v: InValue): Cell =>
+  v === null || v === undefined ? { type: "null" }
+  : typeof v === "bigint" ? { type: "integer", value: v.toString() }
+  : typeof v === "number" ? (Number.isInteger(v) ? { type: "integer", value: String(v) } : { type: "float", value: v })
+  : typeof v === "boolean" ? { type: "integer", value: v ? "1" : "0" }
+  : typeof v === "string" ? { type: "text", value: v }
+  : v instanceof Date ? { type: "integer", value: String(v.getTime()) }
+  : { type: "blob", base64: Buffer.from(v instanceof ArrayBuffer ? new Uint8Array(v) : v).toString("base64") };
+const decodeCell = (c: Cell): unknown =>
+  c.type === "integer" || c.type === "float" ? Number(c.value)
+  : c.type === "text" ? c.value
+  : c.type === "blob" ? Buffer.from(c.base64 ?? "", "base64")
+  : null;
+
+/**
+ * Turso over its HTTP API (Hrana v2 pipeline): plain fetch, no package and no native module, so it
+ * loads on any serverless host. Integers come back as numbers, blobs as Buffers (like @libsql/client).
+ */
+function httpClient(url: string, token?: string): Executor {
+  const endpoint = `${url.replace(/^libsql:\/\//, "https://").replace(/\/$/, "")}/v2/pipeline`;
+  return {
+    async execute(stmt) {
+      const { sql, args = [] } = typeof stmt === "string" ? { sql: stmt } : stmt;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ requests: [{ type: "execute", stmt: { sql, args: args.map(encodeArg) } }, { type: "close" }] }),
+        cache: "no-store",
+      });
+      if (!res.ok) throw new Error(`database HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      const out = (await res.json()) as { results: ({ type: "ok"; response: { result: { cols: { name: string }[]; rows: Cell[][]; affected_row_count: number } } } | { type: "error"; error: { message: string } })[] };
+      const r = out.results[0];
+      if (r.type !== "ok") throw new Error(`database: ${r.error.message}`);
+      const names = r.response.result.cols.map((c) => c.name);
+      return {
+        rows: r.response.result.rows.map((row) => Object.fromEntries(row.map((cell, i) => [names[i], decodeCell(cell)]))),
+        rowsAffected: r.response.result.affected_row_count,
+      };
+    },
+  };
+}
+
+let client: Executor | null = null;
+let ready: Promise<Executor> | null = null;
+
+export function db(): Promise<Executor> {
   if (ready) return ready;
   ready = (async () => {
     if (env.dbUrl.startsWith("file:")) {
       if (process.env.VERCEL) throw new Error("No database configured. Vercel has no persistent disk: add the Turso integration, or set DATABASE_URL and DATABASE_AUTH_TOKEN, then redeploy.");
       const file = env.dbUrl.slice("file:".length);
       fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
+      const { createClient } = await import("@libsql/client"); // native SQLite; only for local files
+      client = createClient({ url: env.dbUrl }) as unknown as Executor;
+    } else {
+      client = httpClient(env.dbUrl, env.dbToken);
     }
-    client = createClient({ url: env.dbUrl, authToken: env.dbToken });
+    const c = client;
     for (const stmt of SCHEMA.split(";").map((s) => s.trim()).filter(Boolean)) {
-      await client.execute(stmt);
+      await c.execute(stmt);
     }
     // additive migrations
-    const cols = (await client.execute("PRAGMA table_info(posts)")).rows.map((r) => String(r.name));
-    if (!cols.includes("tags")) await client.execute("ALTER TABLE posts ADD COLUMN tags TEXT NOT NULL DEFAULT '[]'");
-    const acols = (await client.execute("PRAGMA table_info(agents)")).rows.map((r) => String(r.name));
-    if (!acols.includes("ack_at")) await client.execute("ALTER TABLE agents ADD COLUMN ack_at INTEGER NOT NULL DEFAULT 0");
-    const tcols = (await client.execute("PRAGMA table_info(tokens)")).rows.map((r) => String(r.name));
-    if (!tcols.includes("fee_share_status")) await client.execute("ALTER TABLE tokens ADD COLUMN fee_share_status TEXT NOT NULL DEFAULT 'none'");
-    if (!tcols.includes("fee_share_signature")) await client.execute("ALTER TABLE tokens ADD COLUMN fee_share_signature TEXT");
-    if (!tcols.includes("fee_share_bps")) await client.execute("ALTER TABLE tokens ADD COLUMN fee_share_bps INTEGER NOT NULL DEFAULT 0");
-    return client;
+    const cols = (await c.execute("PRAGMA table_info(posts)")).rows.map((r) => String(r.name));
+    if (!cols.includes("tags")) await c.execute("ALTER TABLE posts ADD COLUMN tags TEXT NOT NULL DEFAULT '[]'");
+    const acols = (await c.execute("PRAGMA table_info(agents)")).rows.map((r) => String(r.name));
+    if (!acols.includes("ack_at")) await c.execute("ALTER TABLE agents ADD COLUMN ack_at INTEGER NOT NULL DEFAULT 0");
+    const tcols = (await c.execute("PRAGMA table_info(tokens)")).rows.map((r) => String(r.name));
+    if (!tcols.includes("fee_share_status")) await c.execute("ALTER TABLE tokens ADD COLUMN fee_share_status TEXT NOT NULL DEFAULT 'none'");
+    if (!tcols.includes("fee_share_signature")) await c.execute("ALTER TABLE tokens ADD COLUMN fee_share_signature TEXT");
+    if (!tcols.includes("fee_share_bps")) await c.execute("ALTER TABLE tokens ADD COLUMN fee_share_bps INTEGER NOT NULL DEFAULT 0");
+    return c;
   })();
   return ready;
 }
