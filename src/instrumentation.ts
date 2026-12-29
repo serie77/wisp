@@ -1,6 +1,9 @@
-/** Server boot: start the treasury loop once per process (Node runtime only). */
+/**
+ * Server boot: start the treasury loop once per process. Only on our own long-running server
+ * (server.mjs); serverless functions are frozen between requests, so a timer loop can't run there.
+ */
 export async function register() {
-  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  if (process.env.NEXT_RUNTIME !== "nodejs" || process.env.WISP_SERVER !== "1") return;
   const g = globalThis as unknown as { __wispTreasuryTimer?: NodeJS.Timeout };
   if (g.__wispTreasuryTimer) return;
   const { runTreasuryCycle, ensureTreasuryAgent, treasuryEnabled } = await import("./lib/treasury");
