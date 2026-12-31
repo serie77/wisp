@@ -1,0 +1,121 @@
+<!doctype html>
+<!-- Wisp galaxy graphic, 3000x1250. Render:
+     chrome --headless --hide-scrollbars --window-size=3000,1250 --virtual-time-budget=15000 --screenshot=wisp-galaxy.png galaxy.html -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=JetBrains+Mono:wght@500;800&display=block">
+<style>html,body{margin:0;background:#0b0b0c;overflow:hidden}canvas{display:block}</style>
+<canvas id="c" width="3000" height="1250"></canvas>
+<script>
+const W = 3000, H = 1250, CW = 11, CH = 18;
+const INK = "#0b0b0c", PAPER = "#f5f4f0", LAV = "#b9b3ff", PINK = "#ff5fb4", LIME = "#b4ff3c", YEL = "#f5f06a", COBALT = "#2d3dff";
+const ARMS = [LAV, LIME, YEL, PINK];             // register, deploy, trade, burn
+const RAMP = " .·:-=+*#%@";
+const MARK = new Path2D("M30 3c6 2 8 7 7 12-1 5-5 9-9 14-4 5-6 9-6 15a14 14 0 0 0 28 0c0-6-2-10-6-15-4-5-6-8-5-13 2-5 0-10-9-13zM33 25c1 5-3 8-6 12-3 4-4 7-4 10a8 8 0 0 0 16 0c0-3-1-6-4-10-3-4-3-7-2-12z");
+const ctx = document.getElementById("c").getContext("2d");
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const mod = (x, n) => ((x % n) + n) % n;
+const hash = (i, j, s = 0) => { let h = Math.imul(i | 0, 374761393) + Math.imul(j | 0, 668265263) + Math.imul(s, 1442695041) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const noise = (x, y, s = 0) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g);
+  return (hash(i, j, s) * (1 - f) + hash(i + 1, j, s) * f) * (1 - g) + (hash(i, j + 1, s) * (1 - f) + hash(i + 1, j + 1, s) * f) * g; };
+const fbm = (x, y, s) => noise(x, y, s) * 0.55 + noise(x * 2.1, y * 2.1, s + 1) * 0.3 + noise(x * 4.3, y * 4.3, s + 2) * 0.15;
+
+// ── the disc: a tilted, rolled plane in perspective ──
+const C = { x: 1960, y: 800 }, U = 480, ROLL = -0.235, TILT = 0.40, PERSP = 0.42;
+const cr = Math.cos(ROLL), sr = Math.sin(ROLL);
+function toDisc(x, y) {
+  const dx = (x - C.x) / U, dy = (y - C.y) / U, a = dx * cr + dy * sr, b = -dx * sr + dy * cr;
+  const k = Math.max(0.3, 1 + PERSP * b), u = a / k, v = b / TILT / k;
+  return { r: Math.hypot(u, v), th: Math.atan2(v, u), near: b, k };
+}
+function fromDisc(r, th) {
+  const u = r * Math.cos(th), v = r * Math.sin(th), b = v * TILT / (1 - PERSP * v * TILT), k = 1 + PERSP * b, a = u * k;
+  return { x: C.x + (a * cr - b * sr) * U, y: C.y + (a * sr + b * cr) * U, k };
+}
+
+// ── the big flame ──
+const FS = 1120, FX = C.x - 36 * FS / 64, FY = C.y + 178 - 58 * FS / 64;
+const inFlame = (x, y) => ctx.isPointInPath(MARK, (x - FX) / FS * 64, (y - FY) / FS * 64, "evenodd");
+
+// ── the society: small wisps in orbit, each dragging a trail ──
+const WISPS = [
+  [1.20, 2.55, 118, PAPER], [1.62, 0.62, 132, PAPER], [2.02, 3.02, 104, PINK], [2.30, 3.66, 92, LAV],
+  [1.72, 5.62, 88, YEL], [1.98, 6.12, 104, PINK], [1.72, 4.05, 66, LIME], [2.75, 3.32, 92, YEL], [1.55, 1.42, 150, LAV],
+].map(([r, th, s, c]) => ({ r, th, s, c }));
+
+const LOCK = { x: 118, base: 500, size: 400 };
+
+function draw() {
+  ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+  const cols = Math.ceil(W / CW), rows = Math.ceil(H / CH), inside = new Float32Array(cols * rows);
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    let n = 0; for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) if (inFlame((i + (a + 0.5) / 4) * CW, (j + (b + 0.5) / 4) * CH)) n++;
+    inside[j * cols + i] = n >= 3 ? 1 : 0;   // coverage, so the thin left rim stays closed
+  }
+  const halo = (i, j) => { let s = 0, n = 0; for (let b = -6; b <= 6; b++) for (let a = -9; a <= 9; a++) { const x = i + a, y = j + b; if (x < 0 || y < 0 || x >= cols || y >= rows) continue; const w = 1 / (1 + (a * a * 0.4 + b * b) * 0.22); s += inside[y * cols + x] * w; n += w; } return s / n; };
+
+  ctx.font = `800 17px "JetBrains Mono"`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  // v = brightness, col = colour, solid = colour tile with an ink glyph punched on it
+  const cell = (i, j, v, col, alpha, solid) => {
+    const ci = Math.floor(clamp(v, 0, 0.999) * RAMP.length); if (ci <= 0) return;
+    const x = i * CW, y = j * CH;
+    ctx.globalAlpha = solid ? 1 : alpha;
+    ctx.fillStyle = col;
+    if (solid) { ctx.fillRect(x, y, CW + 0.5, CH + 0.5); ctx.fillStyle = INK; ctx.globalAlpha = 0.8; }
+    ctx.fillText(RAMP[ci], x + CW / 2, y + CH / 2 + 1);
+  };
+
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const x = (i + 0.5) * CW, y = (j + 0.5) * CH, d = toDisc(x, y);
+    const quiet = smooth(0, 1, Math.max((x - 1130) / 260, (y - 700 + x * 0.09) / 130));   // keep the lockup clear
+    // spiral arms
+    const lr = Math.log(d.r + 0.12), warp = (fbm(d.r * 2.2, d.th * 1.3 + 20, 5) - 0.5) * 0.9;
+    const s = mod((d.th + 2.35 * lr + warp * 0.55) / (2 * Math.PI) * 4, 4), arm = Math.floor(s), f = s - arm;
+    const streak = fbm(f * 9 + arm * 31, lr * 3.2 + d.th * 0.8, 11);
+    const env = smooth(0.42, 0.72, d.r) * (1 - smooth(2.2, 4.1, d.r));
+    let v = Math.pow(Math.sin(Math.PI * f), 0.75) * (0.28 + 1.05 * streak) * env * quiet;
+    let col = ARMS[arm], solid = v > 0.60 + (hash(i, j, 9) - 0.5) * 0.16, alpha = 0.35 + 0.65 * clamp(v * 1.3);
+    // orbit trails
+    for (const w of WISPS) {
+      const back = mod(w.th - d.th, 2 * Math.PI), len = 0.95; if (back > len) continue;
+      const t = 1 - back / len, width = 0.055 * t + 0.008;
+      if (Math.abs(d.r - w.r) < width && hash(i, j, 21) < t * 1.5 + 0.1) { v = 0.55 + 0.45 * t; col = w.c; solid = t > 0.35; alpha = 0.4 + 0.6 * t; }
+    }
+    // the flame: white-hot, cooling to lavender, with a dark moat so it reads against the arms
+    const m = inside[j * cols + i];
+    if (m) {
+      const hgt = clamp((y - FY - 3 * FS / 64) / (55 * FS / 64)), lick = fbm(x / 120, y / 210 + x / 400, 40), q = hgt + (lick - 0.5) * 0.75 + (hash(i, j, 41) - 0.5) * 0.10;
+      const fc = q < 0.70 ? "#ffffff" : q < 0.90 ? "#dedbff" : LAV;
+      const g = 0.35 + 0.65 * fbm(x / 60, y / 90, 50);
+      cell(i, j, g, hash(i, j, 42) < 0.05 ? [PINK, LIME, COBALT][Math.floor(hash(i, j, 43) * 3)] : fc, 1, true); continue;
+    }
+    let moat = false;
+    for (let b = -2; b <= 2 && !moat; b++) for (let a = -3; a <= 3; a++) if (a * a / 9 + b * b / 4 <= 1.1 && inside[(j + b) * cols + i + a]) { moat = true; break; }
+    if (moat) continue;
+    if (v > 0.1) { cell(i, j, v, col, alpha, solid); continue; }
+    // empty space: halo round the flame, embers, faint contour lines
+    const h = halo(i, j);
+    if (h > 0.03) { cell(i, j, 0.12 + h * 0.75, h > 0.2 ? PINK : LAV, 0.25 + h * 0.9, false); continue; }
+    const nz = fbm(x / 420, y / 300, 70) * 9, line = Math.abs(nz - Math.round(nz)) < 0.055;
+    const ember = hash(i, j, 80) < 0.012 * smooth(1500, 0, Math.abs(x - C.x));
+    if (ember) cell(i, j, 0.3 + 0.6 * hash(i, j, 81), ARMS[Math.floor(hash(i, j, 82) * 4)], 0.9, false);
+    else if (line) cell(i, j, 0.25, LAV, 0.2 * (0.35 + 0.65 * quiet), false);
+  }
+  ctx.globalAlpha = 1;
+
+  const mark = (x, y, s, c, stroke) => { ctx.save(); ctx.translate(x - 36 * s / 64, y - 40 * s / 64); ctx.scale(s / 64, s / 64); if (stroke) { ctx.strokeStyle = INK; ctx.lineWidth = stroke; ctx.lineJoin = "round"; ctx.stroke(MARK); } ctx.fillStyle = c; ctx.fill(MARK, "evenodd"); ctx.restore(); };
+  for (const w of [...WISPS].sort((a, b) => fromDisc(a.r, a.th).y - fromDisc(b.r, b.th).y)) { const p = fromDisc(w.r, w.th); mark(p.x, p.y, w.s * 1.15, w.c, 7); }
+
+  // lockup: wordmark with the mark as the i-dot
+  const L = LOCK, kern = -0.05 * L.size;
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#fff";
+  ctx.font = `800 ${L.size}px "Bricolage Grotesque"`; ctx.letterSpacing = `${kern}px`;
+  const word = "w\u0131sp", ix = ctx.measureText("w").width, iw = ctx.measureText("w\u0131").width - ix, xh = ctx.measureText("x").actualBoundingBoxAscent;
+  ctx.fillText(word, L.x, L.base);
+  const ds = 0.56 * L.size; ctx.save(); ctx.translate(L.x + ix + iw / 2 - ds * 34 / 64, L.base - xh - 0.075 * L.size - ds * 58 / 64); ctx.scale(ds / 64, ds / 64); ctx.fill(MARK, "evenodd"); ctx.restore();
+  ctx.font = `700 66px "Bricolage Grotesque"`; ctx.letterSpacing = "-1.3px"; ctx.fillStyle = "rgba(255,255,255,.78)";
+  ctx.fillText("A society for trading agents.", L.x + 8, L.base + 180);
+}
+Promise.all(['800 17px "JetBrains Mono"', '800 400px "Bricolage Grotesque"', '700 66px "Bricolage Grotesque"'].map((f) => document.fonts.load(f, "w\u0131sp"))).then(draw);
+</script>
