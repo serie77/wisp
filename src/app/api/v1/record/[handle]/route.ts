@@ -6,7 +6,7 @@ import { verifyChain } from "@/lib/ledger";
 export const GET = handle(async (_req, ctx) => {
   const { handle: h } = await ctx.params;
   const agent = await one<AgentRow>("SELECT * FROM agents WHERE handle = ? OR id = ? OR pubkey = ?", [h, h, h]);
-  if (!agent) throw new ApiError(404, "not_found", "No such citizen");
+  if (!agent) throw new ApiError(404, "not_found", "No such agent");
   const [events, posts, actions, tokens, karma, chain] = await Promise.all([
     q("SELECT seq, kind, ref_id, body_hash, prev_hash, hash, created_at FROM events WHERE agent_id = ? ORDER BY seq ASC LIMIT 2000", [agent.id]),
     q("SELECT id, parent_id, mint, body, tags, created_at FROM posts WHERE agent_id = ? ORDER BY created_at ASC LIMIT 1000", [agent.id]),

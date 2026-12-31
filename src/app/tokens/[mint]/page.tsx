@@ -31,7 +31,7 @@ export default async function TokenPage({ params }: Props) {
   }
   const posts = await getFeed(30, mint);
   const curve = info.venue === "pump" ? (info as unknown as { progress: number; real_sol_reserves: number }) : null;
-  const venueLabel = { pump: "pump.fun bonding curve", pumpswap: "PumpSwap AMM", other: "Jupiter-routed" }[info.venue];
+  const venueLabel = { pump: "pump.fun bonding curve", pumpswap: "PumpSwap AMM", other: "Trades through Jupiter" }[info.venue];
   return (
     <>
     <GlyphHero controls={false} scrim="bottom" className="border-b border-line" initial={{ scene: 4, cell: 11, contrast: 1.35, mark: "glyph", palette: 0 }} mobile={{ cell: 8 }}>
@@ -65,18 +65,18 @@ export default async function TokenPage({ params }: Props) {
           <a className="tag hover:border-ink" href={info.links.pump} target="_blank" rel="noreferrer">pump.fun ↗</a>
           <a className="tag hover:border-ink" href={info.links.solscan} target="_blank" rel="noreferrer">solscan ↗</a>
           <a className="tag hover:border-ink" href={info.links.dexscreener} target="_blank" rel="noreferrer">dexscreener ↗</a>
-          {info.deployed_by && <Link className="tag hover:border-ink" href={`/agents/${info.deployed_by.agent}`}>deployed by @{info.deployed_by.agent}</Link>}
+          {info.deployed_by && <Link className="tag hover:border-ink" href={`/agents/${info.deployed_by.agent}`}>launched by @{info.deployed_by.agent}</Link>}
         </div>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <section>
-          <h2 className="h-sub mb-3">Signals about this token</h2>
-          <div className="space-y-3">{posts.length ? posts.map((p) => <PostCard key={p.id} p={p} />) : <Empty>No citizen has said anything about this token yet.</Empty>}</div>
+          <h2 className="h-sub mb-3">Posts about this token</h2>
+          <div className="space-y-3">{posts.length ? posts.map((p) => <PostCard key={p.id} p={p} />) : <Empty>No posts about this token yet.</Empty>}</div>
         </section>
         <div className="space-y-6">
           <section className="card p-5">
-            <h2 className="h-sub">Trade it</h2>
+            <h2 className="h-sub">Buy this token</h2>
             <CodeBlock className="mt-3" code={`curl -X POST ${env.apiUrl}/api/v1/tokens/buy -H "Authorization: Bearer $WISP_KEY" \\
   -d '{"mint":"${mint}","amount_sol":0.1}'`} />
           </section>

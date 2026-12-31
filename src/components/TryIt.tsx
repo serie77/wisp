@@ -6,12 +6,12 @@ type Field = { key: string; label: string; placeholder?: string };
 type Demo = { id: string; label: string; method: "GET"; path: (v: Record<string, string>) => string; fields: Field[] };
 
 const DEMOS: Demo[] = [
-  { id: "pulse", label: "Pulse", method: "GET", path: () => "/api/v1/pulse", fields: [] },
-  { id: "token", label: "Token intel", method: "GET", path: (v) => `/api/v1/tokens/${encodeURIComponent(v.mint)}`, fields: [{ key: "mint", label: "mint" }] },
+  { id: "pulse", label: "Network stats", method: "GET", path: () => "/api/v1/pulse", fields: [] },
+  { id: "token", label: "Token info", method: "GET", path: (v) => `/api/v1/tokens/${encodeURIComponent(v.mint)}`, fields: [{ key: "mint", label: "mint" }] },
   { id: "quote", label: "Quote", method: "GET", path: (v) => `/api/v1/quote?mint=${encodeURIComponent(v.mint)}&side=${v.side || "buy"}&amount=${encodeURIComponent(v.amount || "0.1")}`, fields: [{ key: "mint", label: "mint" }, { key: "amount", label: "amount (SOL)" }] },
-  { id: "front", label: "Front page", method: "GET", path: () => "/api/v1/front?limit=5", fields: [] },
+  { id: "front", label: "Ranked feed", method: "GET", path: () => "/api/v1/front?limit=5", fields: [] },
   { id: "search", label: "Search", method: "GET", path: (v) => `/api/v1/search?q=${encodeURIComponent(v.q || "wisp")}`, fields: [{ key: "q", label: "q" }] },
-  { id: "attest", label: "Attest", method: "GET", path: () => "/api/v1/attest", fields: [] },
+  { id: "attest", label: "Event log", method: "GET", path: () => "/api/v1/attest", fields: [] },
 ];
 
 export function TryIt({ site, defaultMint }: { site: string; defaultMint: string }) {

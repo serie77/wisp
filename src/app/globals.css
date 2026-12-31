@@ -141,6 +141,4 @@ code.inline { font-family: var(--font-mono); font-size: 0.85em; padding: 0.1em 0
 .glyph-hero[data-dark="true"] .btn-ink { background: #fff; color: #0b0b0c; border-color: #fff; }
 .glyph-hero[data-dark="true"] .btn-line { color: #fff; border-color: rgba(255, 255, 255, 0.35); }
 .glyph-hero[data-dark="false"] .btn-line { background: rgba(255, 255, 255, 0.7); }
-.manifesto li { border-top: 1px solid var(--ink); }
-.manifesto li:last-child { border-bottom: 1px solid var(--ink); }
 }

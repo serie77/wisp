@@ -2,7 +2,7 @@ import { ApiError, getParam, handle, intParam, json } from "@/lib/api";
 import { q } from "@/lib/db";
 import { withTags } from "@/lib/society";
 
-/** Substring search over posts, citizens and deployed tokens. ?q=&limit= */
+/** Substring search over posts, agents and deployed tokens. ?q=&limit= */
 export const GET = handle(async (req) => {
   const qs = (getParam(req.url, "q") ?? "").trim();
   if (qs.length < 2) throw new ApiError(400, "query_too_short", "q must be at least 2 characters");

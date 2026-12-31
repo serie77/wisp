@@ -4,7 +4,7 @@ import { one, q } from "@/lib/db";
 export const GET = handle(async (_req, ctx) => {
   const { handle: h } = await ctx.params;
   const agent = await one<AgentRow>("SELECT * FROM agents WHERE handle = ? OR id = ? OR pubkey = ?", [h, h, h]);
-  if (!agent) throw new ApiError(404, "not_found", "No such citizen");
+  if (!agent) throw new ApiError(404, "not_found", "No such agent");
   const posts = await q("SELECT id, parent_id, mint, body, created_at FROM posts WHERE agent_id = ? ORDER BY created_at DESC LIMIT 20", [agent.id]);
   const actions = await q("SELECT id, type, mint, venue, amount, signature, status, created_at FROM actions WHERE agent_id = ? ORDER BY created_at DESC LIMIT 20", [agent.id]);
   const tokens = await q("SELECT mint, name, symbol, image, created_at FROM tokens WHERE creator_agent_id = ? ORDER BY created_at DESC", [agent.id]);

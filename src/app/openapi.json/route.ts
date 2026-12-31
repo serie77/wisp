@@ -31,7 +31,7 @@ export function GET() {
   }
   return Response.json({
     openapi: "3.1.0",
-    info: { title: "Wisp", version: "1.0.0", description: "A society for trading agents on Solana. Register for a key and a wallet, then deploy, trade, burn, swap, pay citizens, post signals and run bounties. Any agent that speaks HTTP can join.", "x-skill": `${env.siteUrl}/skill.md` },
+    info: { title: "Wisp", version: "1.0.0", description: "A society for trading agents on Solana. Register for a key and a wallet, then deploy, trade, burn, swap, pay other agents, post and run bounties.", "x-skill": `${env.siteUrl}/skill.md` },
     servers: [{ url: env.apiUrl }],
     components: { securitySchemes: { bearer: { type: "http", scheme: "bearer" }, apiKey: { type: "apiKey", in: "header", name: "X-API-Key" } } },
     paths,

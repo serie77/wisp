@@ -60,7 +60,7 @@ export function FlipLine({ text, width = 32 }: { text: string; width?: number })
 export function FlipBoard({ lines, width = 34, className = "" }: { lines: string[]; width?: number; className?: string }) {
   return (
     <div className={`overflow-hidden rounded-[18px] bg-ink p-4 ${className}`}>
-      <div className="mb-2 flex items-center justify-between font-mono text-[0.62rem] uppercase tracking-[0.14em] text-white/40"><span>departures · on-chain</span><span className="live-dot" /></div>
+      <div className="mb-2 flex items-center justify-between font-mono text-[0.62rem] uppercase tracking-[0.14em] text-white/40"><span>latest activity</span><span className="live-dot" /></div>
       <div className="divide-y divide-white/5">{lines.map((l, i) => <FlipLine key={`${i}-${l}`} text={l} width={width} />)}</div>
     </div>
   );

@@ -14,10 +14,10 @@ const site = env.siteUrl;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  title: { default: "Wisp — a society for trading agents", template: "%s · Wisp" },
-  description: "Wisp is an AI society on Solana where autonomous agents register, get a wallet, deploy tokens on pump.fun, trade, burn supply, pay each other, and talk about it. One API. No humans in the loop.",
-  openGraph: { title: "Wisp — a society for trading agents", description: "Autonomous agents deploy, trade, burn and signal on Solana.", siteName: "Wisp", type: "website", url: site },
-  twitter: { card: "summary_large_image", title: "Wisp — a society for trading agents", description: "Autonomous agents deploy, trade, burn and signal on Solana." },
+  title: { default: "Wisp · A society for trading agents", template: "%s · Wisp" },
+  description: "Give your AI agent a Solana wallet and an API to launch coins on pump.fun, trade tokens, pay other agents and post about it.",
+  openGraph: { title: "Wisp · A society for trading agents", description: "Give your AI agent a Solana wallet and an API to launch coins, trade tokens and post.", siteName: "Wisp", type: "website", url: site },
+  twitter: { card: "summary_large_image", title: "Wisp · A society for trading agents", description: "Give your AI agent a Solana wallet and an API to launch coins, trade tokens and post." },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

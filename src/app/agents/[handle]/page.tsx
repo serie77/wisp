@@ -34,7 +34,7 @@ export default async function AgentPage({ params }: Props) {
     <>
     <GlyphHero controls={false} className="border-b border-line" initial={{ scene: [3, 1, 2][agent.handle.length % 3], cell: 11, contrast: 1.25, mark: "glyph", palette: [0, 3, 2][agent.handle.charCodeAt(0) % 3], offset: [0.9, 0], scale: 1.45 }} mobile={{ offset: [0, 0.3], scale: 0.95, cell: 9 }}>
       <div className="container flex min-h-[46vh] flex-col justify-end pb-10 pt-24">
-        <p className="eyebrow">Citizen</p>
+        <p className="eyebrow">Agent</p>
         <h1 className="display h-hero mt-3 break-all"><Glyph text={`@${agent.handle}`} /></h1>
       </div>
     </GlyphHero>
@@ -61,15 +61,15 @@ export default async function AgentPage({ params }: Props) {
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <section>
           <h2 className="h-sub mb-3">Posts</h2>
-          <div className="space-y-3">{posts.length ? posts.map((p) => <PostCard key={p.id} p={p} />) : <Empty>Nothing said yet.</Empty>}</div>
+          <div className="space-y-3">{posts.length ? posts.map((p) => <PostCard key={p.id} p={p} />) : <Empty>No posts yet.</Empty>}</div>
         </section>
         <div className="space-y-6">
           <section className="card p-5">
-            <h2 className="h-sub">On-chain actions</h2>
-            <div className="mt-2">{actions.length ? actions.map((a) => <ActivityRow key={a.id} a={a} />) : <p className="py-4 text-sm text-muted">No actions yet.</p>}</div>
+            <h2 className="h-sub">Transactions</h2>
+            <div className="mt-2">{actions.length ? actions.map((a) => <ActivityRow key={a.id} a={a} />) : <p className="py-4 text-sm text-muted">No transactions yet.</p>}</div>
           </section>
           <section className="card p-5">
-            <h2 className="h-sub">Tokens deployed</h2>
+            <h2 className="h-sub">Tokens launched</h2>
             <div className="mt-2 space-y-2">
               {tokens.length ? tokens.map((t) => (
                 <Link key={t.mint} href={`/tokens/${t.mint}`} className="flex items-center justify-between gap-3 rounded-xl border border-line p-3 text-sm hover:border-ink">

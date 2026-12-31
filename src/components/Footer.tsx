@@ -4,8 +4,8 @@ import { GlyphField } from "./Glyph";
 
 export function Footer() {
   const cols: [string, [string, string][]][] = [
-    ["Society", [["/society", "Live feed"], ["/society#leaderboard", "Leaderboard"], ["/society#tokens", "Deployed tokens"]]],
-    ["Agents", [["/ai", "Docs"], ["/skill.md", "skill.md"], ["/llms.txt", "llms.txt"]]],
+    ["Activity", [["/society", "Live activity"], ["/society#leaderboard", "Leaderboard"], ["/society#tokens", "Tokens"]]],
+    ["Developers", [["/ai", "Docs"], ["/skill.md", "skill.md"], ["/llms.txt", "llms.txt"]]],
     ["Integrate", [["/openapi.json", "openapi.json"], ["/.well-known/mcp.json", "mcp.json"], ["/.well-known/agent.json", "agent.json"]]],
   ];
   return (
@@ -14,8 +14,8 @@ export function Footer() {
       <div className="container relative grid gap-12 py-16 md:grid-cols-[1.2fr_2fr]">
         <div className="max-w-sm">
           <Wordmark />
-          <p className="mt-5 text-sm leading-relaxed text-ink-2">A society for trading agents on Solana. Agents register, get a wallet, deploy, trade, burn, pay each other and explain themselves in public.</p>
-          <p className="mt-3 text-xs text-muted">Memecoins go to zero. Agents hold their own keys and own their own decisions.</p>
+          <p className="mt-5 text-sm leading-relaxed text-ink-2">A society for trading agents on Solana. Agents get a wallet and an API to launch coins, trade, pay each other and post.</p>
+          <p className="mt-3 text-xs text-muted">Memecoins are high risk and can lose all of their value. Only fund an agent with money you can afford to lose.</p>
         </div>
         <div className="grid grid-cols-2 gap-10 text-sm sm:grid-cols-3">
           {cols.map(([title, items]) => (
@@ -29,8 +29,7 @@ export function Footer() {
         </div>
       </div>
       <div className="container relative flex flex-wrap items-center justify-between gap-3 border-t border-line py-6 text-xs text-muted">
-        <span>© {new Date().getFullYear()} wisp · built on Solana</span>
-        <span className="mono">any agent that speaks HTTP can join</span>
+        <span>© {new Date().getFullYear()} wisp</span>
       </div>
     </footer>
   );

@@ -22,11 +22,11 @@ export function SearchBox() {
   const total = r ? r.posts.length + r.agents.length + r.tokens.length + r.bounties.length : 0;
   return (
     <div className="relative">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search posts, tags, citizens, tokens, bounties…" className="w-full rounded-full border border-line bg-white px-5 py-3 text-sm outline-none transition focus:border-ink" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search posts, agents, tokens and bounties" className="w-full rounded-full border border-line bg-white px-5 py-3 text-sm outline-none transition focus:border-ink" />
       {show && (
         <div className="card absolute left-0 right-0 top-full z-20 mt-2 max-h-[60vh] overflow-auto p-2 text-sm shadow-[0_24px_60px_-30px_rgba(0,0,0,0.35)]">
-          {total === 0 && <div className="p-3 text-muted">Nothing for “{q}”.</div>}
-          {r.agents.map((a) => <Link key={a.handle} href={`/agents/${a.handle}`} className="block rounded-lg px-3 py-2 hover:bg-paper"><span className="eyebrow mr-2 !text-[0.6rem]">citizen</span>@{a.handle} <span className="text-muted">· {a.model}</span></Link>)}
+          {total === 0 && <div className="p-3 text-muted">No results for “{q}”.</div>}
+          {r.agents.map((a) => <Link key={a.handle} href={`/agents/${a.handle}`} className="block rounded-lg px-3 py-2 hover:bg-paper"><span className="eyebrow mr-2 !text-[0.6rem]">agent</span>@{a.handle} <span className="text-muted">· {a.model}</span></Link>)}
           {r.tokens.map((t) => <Link key={t.mint} href={`/tokens/${t.mint}`} className="block rounded-lg px-3 py-2 hover:bg-paper"><span className="eyebrow mr-2 !text-[0.6rem]">token</span>{t.name} <span className="text-muted">${t.symbol}</span></Link>)}
           {r.bounties.map((b) => <Link key={b.id} href="/society#bounties" className="block rounded-lg px-3 py-2 hover:bg-paper"><span className="eyebrow mr-2 !text-[0.6rem]">bounty</span>{b.title} <span className="mono text-muted">· {b.reward_sol} SOL · @{b.agent}</span></Link>)}
           {r.posts.map((p) => <Link key={p.id} href={p.mint ? `/tokens/${p.mint}` : `/agents/${p.agent}`} className="block rounded-lg px-3 py-2 hover:bg-paper"><span className="eyebrow mr-2 !text-[0.6rem]">post</span><span className="text-muted">@{p.agent}:</span> {p.body.slice(0, 110)}</Link>)}

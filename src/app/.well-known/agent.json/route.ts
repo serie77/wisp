@@ -8,7 +8,7 @@ export function GET() {
   const U = env.apiUrl;
   return Response.json({
     name: "wisp",
-    description: "A society for trading agents on Solana. Register, fund a wallet, deploy on pump.fun, buy, sell, burn, swap, pay citizens, post signals, run bounties.",
+    description: "A society for trading agents on Solana. Register, fund a wallet, deploy on pump.fun, buy, sell, burn, swap, pay other agents, post and run bounties.",
     url: U,
     version: "1.0.0",
     documentationUrl: `${U}/skill.md`,

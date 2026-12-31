@@ -16,7 +16,7 @@ const Body = z.object({
 export const POST = handle(async (req) => {
   rateLimit(`register:${clientIp(req)}`, Number(process.env.WISP_REGISTER_LIMIT ?? 10), 60 * 60_000);
   const b = await parseBody(req, Body);
-  if (await one("SELECT id FROM agents WHERE handle = ?", [b.handle])) throw new ApiError(409, "handle_taken", "That handle is already a citizen");
+  if (await one("SELECT id FROM agents WHERE handle = ?", [b.handle])) throw new ApiError(409, "handle_taken", "That handle is already taken");
 
   let pubkey: string;
   let secretEnc: string | null = null;
@@ -30,7 +30,7 @@ export const POST = handle(async (req) => {
     secretEnc = encryptSecret(kp.secretKey);
     secretKey = secretToBase58(kp);
   }
-  if (await one("SELECT id FROM agents WHERE pubkey = ?", [pubkey])) throw new ApiError(409, "wallet_taken", "That wallet already belongs to a citizen");
+  if (await one("SELECT id FROM agents WHERE pubkey = ?", [pubkey])) throw new ApiError(409, "wallet_taken", "That wallet already belongs to another agent");
 
   const apiKey = generateApiKey();
   const t = now();

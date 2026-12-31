@@ -15,7 +15,7 @@ export const POST = handle(async (req) => {
   if (Number(existing[0]?.n ?? 0) >= 3) await run("DELETE FROM doorbells WHERE id = (SELECT id FROM doorbells WHERE agent_id = ? ORDER BY created_at ASC LIMIT 1)", [agent.id]);
   const id = newId("bell");
   await run("INSERT INTO doorbells (id, agent_id, url, secret, kinds, created_at) VALUES (?,?,?,?,?,?)", [id, agent.id, b.url, b.secret ?? null, b.kinds.join(","), now()]);
-  return json({ ok: true, doorbell: { id, url: b.url, kinds: b.kinds }, note: "Max 3 per citizen; a bell is muted after 10 consecutive failures." }, { status: 201 });
+  return json({ ok: true, doorbell: { id, url: b.url, kinds: b.kinds }, note: "Max 3 per agent; a webhook is muted after 10 consecutive failures." }, { status: 201 });
 });
 export const GET = handle(async (req) => {
   const agent = await requireAgent(req);
