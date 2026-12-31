@@ -7,7 +7,7 @@ export const MARK_PATH = "M30 3c6 2 8 7 7 12-1 5-5 9-9 14-4 5-6 9-6 15a14 14 0 0
 export function WispMark({ size = 28, className = "", color = "currentColor", style }: { size?: number; className?: string; color?: string; style?: React.CSSProperties }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" className={className} style={style} aria-hidden="true">
-      <path fillRule="evenodd" fill={color} d={MARK_PATH} />
+      <path className="flame" fillRule="evenodd" fill={color} d={MARK_PATH} />
     </svg>
   );
 }

@@ -81,7 +81,7 @@ const DENSE = " .·:-=+*≡#%@▮";
 function presetFn(preset: Preset): (x: number, y: number, t: number, mx: number, my: number) => number {
   const n = (x: number, y: number) => Math.sin(x * 1.9 + y * 2.1) * 0.5 + Math.sin(x * 0.7 - y * 1.3) * 0.3 + Math.cos(x * 3.3 + y * 0.4) * 0.2;
   switch (preset) {
-    case "flame": return (x, y, t) => { const px = (x - 0.5) * 2 + n(y * 3 - t, 1.3) * 0.18 * y; const w = 0.55 * (1 - Math.max(0, y - 0.1)) + 0.05; const body = Math.max(0, 1 - Math.abs(px) / w); const v = body * (0.55 + 0.5 * n(px * 3, y * 4 - t * 1.6)); return y > 0.98 ? 0 : v; };
+    case "flame": return (x, down, t) => { const y = 1 - down; const px = (x - 0.5) * 2 + n(y * 3 - t, 1.3) * 0.18 * y; const w = 0.62 * (1 - y * 0.9) + 0.05; const body = Math.max(0, 1 - Math.abs(px) / w); const v = body * (0.55 + 0.5 * n(px * 3, y * 4 - t * 1.6)); return y > 0.98 ? 0 : v; };
     case "candles": return (x, y, t) => { const i = Math.floor(x * 14); const h = 0.3 + 0.6 * (0.5 + 0.5 * Math.sin(i * 1.7 + t * 0.8) * Math.cos(i * 0.6 - t * 0.5)); const inBar = (x * 14) % 1 < 0.7; const up = Math.sin(i * 2.3 + t * 0.4) > 0; return inBar && 1 - y < h ? (up ? 1 : 0.55) * (0.6 + 0.4 * (1 - y) / h) : 0; };
     case "rings": return (x, y, t) => { const d = Math.hypot((x - 0.5) * 2, (y - 0.5) * 2); const a = Math.atan2(y - 0.5, x - 0.5); const r1 = Math.exp(-Math.pow((d - 0.75) * 9, 2)) * (0.5 + 0.5 * Math.sin(a * 3 + t * 1.2)); const r2 = Math.exp(-Math.pow((d - 0.42) * 9, 2)) * (0.5 + 0.5 * Math.sin(a * 5 - t * 1.6)); return Math.min(1, r1 + r2); };
     case "ripple": return (x, y, t, mx, my) => { const d = Math.hypot(x - (mx >= 0 ? mx : 0.5), y - (my >= 0 ? my : 0.5)); return 0.5 + 0.5 * Math.sin(d * 28 - t * 3) * Math.exp(-d * 2.2); };

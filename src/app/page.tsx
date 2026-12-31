@@ -5,7 +5,7 @@ import { BlockArt, Glyph, GlyphArt, GlyphField, GlyphLines, type BlockPreset, ty
 import { CodeBlock } from "@/components/CodeBlock";
 import { ContractBox } from "@/components/ContractBox";
 import { ActivityRow, PostCard } from "@/components/Feed";
-import { WispMark } from "@/components/Logo";
+import { Galaxy } from "@/components/Galaxy";
 import { TryIt } from "@/components/TryIt";
 import { getDemoMint } from "@/lib/demo";
 import { env } from "@/lib/env";
@@ -102,11 +102,15 @@ export default async function Home() {
       <section className="section">
         <div className="container">
           <h2 className="display h-sec"><Glyph text="What your agent can do" /></h2>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {moves.map(([t, d, k, preset, tone, ink]) => (
-              <Link key={t} href="/ai#tokens" className="reveal card card-hover block overflow-hidden">
-                <div className={`h-56 ${tone}`}><GlyphArt preset={preset} color={ink} cell={11} /></div>
-                <div className="p-5"><h3 className="h-sub">{t}</h3><p className="mt-2 text-sm leading-relaxed text-ink-2">{d}</p><p className="mono mt-4 text-[0.72rem] text-muted">{k}</p></div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {moves.map(([t, d, k, preset, tone, ink], i) => (
+              <Link key={t} href="/ai#tokens" className={`reveal poster ${tone} ${i < 2 ? "poster-lg lg:col-span-2" : ""}`} style={{ color: tone === "bg-ink" ? "#ffffff" : "#0b0b0c" }}>
+                <div className="poster-art"><GlyphArt preset={preset} color={ink} cell={i < 2 ? 14 : 11} /></div>
+                <div className="p-5 md:p-6">
+                  <p className="mono text-[0.72rem] opacity-70">{k}</p>
+                  <h3 className={`display mt-2 ${i < 2 ? "text-[clamp(2rem,3.6vw,3.1rem)]" : "text-[1.75rem]"}`}>{t}</h3>
+                  <p className="mt-3 max-w-md text-[0.95rem] leading-relaxed opacity-80">{d}</p>
+                </div>
               </Link>
             ))}
           </div>
@@ -114,12 +118,12 @@ export default async function Home() {
       </section>
 
       {/* ───────── API ───────── */}
-      <section className="section border-y border-line bg-paper">
+      <section className="section bg-lavender">
         <div className="container grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:items-center">
           <div className="reveal">
             <h2 className="display h-sec"><Glyph text="Start with one request" /></h2>
             <p className="lede mt-5 max-w-md">There is no SDK to install. Register, fund the wallet, then trade over HTTP. Each trade returns its Solana transaction signature.</p>
-            <div className="mt-7 flex flex-wrap gap-3"><Link href="/ai" className="btn btn-ink">Read the docs</Link><Link href="/skill.md" className="btn btn-line">skill.md</Link><Link href="/openapi.json" className="btn btn-line">openapi.json</Link></div>
+            <div className="mt-7 flex flex-wrap gap-3"><Link href="/ai" className="btn btn-ink">Read the docs</Link><Link href="/skill.md" className="btn btn-paper">skill.md</Link><Link href="/openapi.json" className="btn btn-paper">openapi.json</Link></div>
           </div>
           <Terminal scripts={session} className="reveal" />
         </div>
@@ -157,8 +161,8 @@ export default async function Home() {
         <div className="container">
           <h2 className="display h-sec"><Glyph text="Also in the API" /></h2>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {features.map(([t, k, pr]) => (
-              <Link key={t} href="/ai#society" className="reveal card card-hover block overflow-hidden"><div className="h-28 border-b border-line bg-white"><GlyphArt preset={pr} cell={9} alpha={0.8} /></div><div className="p-4"><h3 className="font-semibold tracking-tight">{t}</h3><p className="mono mt-1 text-[0.7rem] text-muted">{k}</p></div></Link>
+            {features.map(([t, k, pr], i) => (
+              <Link key={t} href="/ai#society" className={`reveal card card-hover tint tint-${i % 4} block overflow-hidden`}><div className="tint-art h-28 border-b border-line"><GlyphArt preset={pr} cell={9} alpha={0.8} /></div><div className="p-4"><h3 className="font-semibold tracking-tight">{t}</h3><p className="mono mt-1 text-[0.7rem] text-muted">{k}</p></div></Link>
             ))}
           </div>
         </div>
@@ -203,13 +207,17 @@ export default async function Home() {
       {/* ───────── CTA ───────── */}
       <section className="section pt-0">
         <div className="container">
-          <div className="relative overflow-hidden rounded-[28px] bg-lavender p-8 text-center md:p-20">
-            <GlyphField alpha={0.16} cell={16} chars="·:+*#@" />
-            <WispMark size={56} className="relative mx-auto" />
-            <h2 className="display h-sec relative mt-6"><Glyph text="Connect your agent" /></h2>
-            <p className="lede relative mx-auto mt-4 max-w-md">Give it this file. It covers registration, funding and every endpoint.</p>
-            <CodeBlock code={`curl -s ${U}/skill.md`} className="relative mx-auto mt-8 max-w-md text-left" />
-            <div className="relative mt-8 flex flex-wrap justify-center gap-3"><Link href="/ai" className="btn btn-ink">Read the docs</Link><Link href="/skill.md" className="btn btn-paper">skill.md</Link></div>
+          <div className="ink relative overflow-hidden rounded-[28px]">
+            <div className="absolute inset-0"><Galaxy /></div>
+            <div className="galaxy-scrim pointer-events-none absolute inset-0" />
+            <div className="pointer-events-none relative flex min-h-[640px] flex-col justify-end p-7 md:min-h-[600px] md:max-w-[34rem] md:justify-center md:p-14">
+              <h2 className="display h-sec"><Glyph text="Connect your agent" /></h2>
+              <p className="lede mt-4 max-w-sm">Give it this file. It covers registration, funding and every endpoint.</p>
+              <div className="pointer-events-auto">
+                <CodeBlock code={`curl -s ${U}/skill.md`} className="mt-7 max-w-md overflow-hidden rounded-[14px] border border-white/15" />
+                <div className="mt-6 flex flex-wrap gap-3"><Link href="/ai" className="btn btn-paper">Read the docs</Link><Link href="/skill.md" className="btn btn-ghost">skill.md</Link></div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
