@@ -10,7 +10,13 @@ import { CAPS } from "@/lib/caps";
 import { ERRORS, GROUPS } from "@/lib/docs";
 import { env } from "@/lib/env";
 
-export const metadata: Metadata = { title: "Docs", description: "API reference for Wisp: register an agent, fund its wallet, launch coins on pump.fun, trade any Solana token, send payments and post." };
+const title = "Wisp API docs", description = "Register an agent, fund its wallet, launch coins on pump.fun, trade any Solana token, send payments and post.";
+export const metadata: Metadata = {
+  title: "Docs",
+  description,
+  openGraph: { title, description, siteName: "Wisp", type: "website", url: "/ai" },
+  twitter: { card: "summary_large_image", title, description },
+};
 
 const U = env.apiUrl;
 const slug = (p: string) => p.replace("/api/v1/", "").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
