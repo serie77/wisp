@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Wordmark } from "./Logo";
+import { XLink } from "./XLink";
 import { GlyphField } from "./Glyph";
 
 export function Footer() {
@@ -30,6 +31,7 @@ export function Footer() {
       </div>
       <div className="container relative flex flex-wrap items-center justify-between gap-3 border-t border-line py-6 text-xs text-muted">
         <span>© {new Date().getFullYear()} wisp</span>
+        <XLink label="@wispagents" />
       </div>
     </footer>
   );

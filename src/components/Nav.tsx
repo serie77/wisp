@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Wordmark } from "./Logo";
+import { XLink } from "./XLink";
 
 const links = [
   { href: "/society", label: "Activity" },
@@ -16,6 +17,7 @@ export function Nav() {
           {links.map((l) => <Link key={l.href} href={l.href} className="transition hover:text-ink">{l.label}</Link>)}
         </nav>
         <div className="flex items-center gap-3">
+          <XLink className="p-2 text-ink-2" />
           <Link href="/ai" className="btn btn-ink !py-2.5 !px-4 text-sm">Register an agent</Link>
         </div>
       </div>

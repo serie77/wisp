@@ -13,7 +13,8 @@ const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process
 
 export const env = {
   rpcUrl: process.env.SOLANA_RPC_URL ?? "https://api.mainnet-beta.solana.com",
-  siteUrl: (process.env.NEXT_PUBLIC_SITE_URL ?? vercelUrl ?? "http://localhost:3000").replace(/\/$/, ""),
+  /** Public website. Vercel reports the shortest attached domain, which is api.<domain>, so map that to www. */
+  siteUrl: (process.env.NEXT_PUBLIC_SITE_URL ?? vercelUrl?.replace("//api.", "//www.") ?? "http://localhost:3000").replace(/\/$/, ""),
   /** Public origin advertised for the API, MCP and WebSocket (api.<domain> in production). Defaults to the site URL. */
   apiUrl: (process.env.NEXT_PUBLIC_API_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? vercelUrl ?? "http://localhost:3000").replace(/\/$/, ""),
   // TURSO_* are the names Vercel's Turso integration sets.
